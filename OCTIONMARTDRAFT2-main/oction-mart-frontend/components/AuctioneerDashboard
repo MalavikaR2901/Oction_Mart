@@ -1,0 +1,44 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+
+type ReviewItem = {
+  id: number;
+  title: string;
+  description: string;
+  start_price: number;
+};
+
+export default function AuctioneerDashboard() {
+  const [reviewItems, setReviewItems] = useState<ReviewItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLoading(true);
+    axios
+      .get("/api/review-items")
+      .then((res) => setReviewItems(res.data))
+      .catch(() => setError("Failed to load items"))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p className="text-red-500">{error}</p>;
+
+  return (
+    <div className="p-6">
+      <h1 className="text-xl font-bold mb-4">Auctioneer Dashboard</h1>
+      <ul>
+        {reviewItems.map((item) => (
+          <li key={item.id} className="border p-2 rounded mb-2">
+            <h2 className="font-semibold">{item.title}</h2>
+            <p>{item.description}</p>
+            <p className="text-gray-600">Start Price: ₹{item.start_price}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
